@@ -1,4 +1,4 @@
-package machine.code.offliecafepos.feature
+package machine.code.offliecafepos.presentation.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,6 +15,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.room.withTransaction
 import kotlinx.coroutines.CancellationException
 import machine.code.offliecafepos.data.local.CafePosDatabase
@@ -22,8 +24,9 @@ import machine.code.offliecafepos.data.local.order.OrderEntity
 import machine.code.offliecafepos.data.OrderLineEntity
 import machine.code.offliecafepos.data.repository.CardPaymentRepository
 import machine.code.offliecafepos.data.repository.CompletedOrderRepository
+import machine.code.offliecafepos.presentation.CheckoutRecoveryVM
 
-private sealed interface CheckoutRecoveryState {
+sealed interface CheckoutRecoveryState {
     data object Loading : CheckoutRecoveryState
     data object Ready : CheckoutRecoveryState
     data object Failed : CheckoutRecoveryState
@@ -35,38 +38,10 @@ private sealed interface CheckoutRecoveryState {
 
 @Composable
 fun CheckoutRecoveryScreen(
-    database: CafePosDatabase,
-    completedOrderRepository: CompletedOrderRepository,
-    cardPaymentRepository: CardPaymentRepository,
-    content: @Composable () -> Unit
+    onStartNewOrder: () -> Unit, content: @Composable () -> Unit
 ) {
-    var state by remember(database) {
-        mutableStateOf<CheckoutRecoveryState>(CheckoutRecoveryState.Loading)
-    }
-    var reload by remember(database) { mutableIntStateOf(0) }
-
-    LaunchedEffect(database, reload) {
-        state = CheckoutRecoveryState.Loading
-
-        try {
-            state = database.withTransaction {
-                val dao = database.orderDao()
-                val order = dao.findCheckoutToResume()
-
-                if (order == null) {
-                    CheckoutRecoveryState.Ready
-                } else {
-                    val lines = dao.findLines(order.clientOrderId)
-                    check(lines.isNotEmpty()) { "Saved checkout has no order lines." }
-                    CheckoutRecoveryState.Resume(order, lines)
-                }
-            }
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            state = CheckoutRecoveryState.Failed
-        }
-    }
+    val viewModel: CheckoutRecoveryVM = hiltViewModel()
+    val state by viewModel.state.collectAsStateWithLifecycle()
 
     when (val current = state) {
         CheckoutRecoveryState.Loading -> {
@@ -87,7 +62,7 @@ fun CheckoutRecoveryScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text("Could not load saved checkout.")
-                Button(onClick = { reload++ }) {
+                Button(onClick = viewModel::reload) {
                     Text("Retry")
                 }
             }
@@ -99,10 +74,13 @@ fun CheckoutRecoveryScreen(
             CheckoutScreen(
                 frozenOrder = current.order,
                 frozenOrderLines = current.lines,
-                completedOrderRepository = completedOrderRepository,
-                cardPaymentRepository = cardPaymentRepository,
-                onReturnToDraftOrder = { reload++ },
-                onStartNewOrder = { reload++ })
+                onReturnToDraftOrder = viewModel::reload,
+                onStartNewOrder = {
+                    onStartNewOrder()
+                    viewModel.reload()
+                })
         }
+
+        else -> {}
     }
 }

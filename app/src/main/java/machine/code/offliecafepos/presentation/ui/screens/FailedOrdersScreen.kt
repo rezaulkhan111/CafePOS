@@ -1,4 +1,4 @@
-package machine.code.offliecafepos.feature
+package machine.code.offliecafepos.presentation.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -8,23 +8,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import machine.code.offliecafepos.data.local.order.OrderSyncDao
+import machine.code.offliecafepos.data.repository.FailedUpload
+import kotlin.collections.forEach
 
 @Composable
-fun FailedOrdersView(
-    dao: OrderSyncDao, onRetry: (clientOrderId: String) -> Unit
+fun FailedOrdersScreen(
+    orders: List<FailedUpload>, retryingIds: Set<String>, onRetry: (String) -> Unit
 ) {
-    val failedOrdersFlow = remember(dao) { dao.observeFailedOrders() }
-    val orders by failedOrdersFlow.collectAsStateWithLifecycle(
-        initialValue = emptyList()
-    )
-
     if (orders.isEmpty()) return
 
     Text("Failed uploads", style = MaterialTheme.typography.titleMedium)
@@ -37,9 +30,12 @@ fun FailedOrdersView(
         ) {
             Column(Modifier.weight(1f)) {
                 Text(order.receiptNumber ?: order.clientOrderId)
-                Text("${order.syncAttempts} failed attempts")
+                Text("${order.attempts} failed attempts")
             }
-            TextButton(onClick = { onRetry(order.clientOrderId) }) {
+
+            TextButton(
+                enabled = order.clientOrderId !in retryingIds,
+                onClick = { onRetry(order.clientOrderId) }) {
                 Text("Retry")
             }
         }

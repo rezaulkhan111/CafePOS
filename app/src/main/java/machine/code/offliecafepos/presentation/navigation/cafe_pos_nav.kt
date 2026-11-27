@@ -1,4 +1,4 @@
-package machine.code.offliecafepos.navigation
+package machine.code.offliecafepos.presentation.navigation
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable

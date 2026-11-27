@@ -1,12 +1,14 @@
-package machine.code.offliecafepos.feature
+package machine.code.offliecafepos.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import machine.code.offliecafepos.CafePosActions
-import machine.code.offliecafepos.CafePosCheckout
+import machine.code.offliecafepos.core.time.ServerClock
+import machine.code.offliecafepos.presentation.ui.screens.CafePosActions
+import machine.code.offliecafepos.presentation.ui.screens.CafePosCheckout
 import machine.code.offliecafepos.data.local.order.OrderEntity
 import machine.code.offliecafepos.data.OrderLineEntity
 import machine.code.offliecafepos.feature.api.Catalog
@@ -16,9 +18,19 @@ import machine.code.offliecafepos.feature.api.RuleType
 import machine.code.offliecafepos.feature.order.OrderPrice
 import machine.code.offliecafepos.feature.order.PricingLine
 import machine.code.offliecafepos.feature.order.priceOrder
+import machine.code.offliecafepos.presentation.ui.screens.CatalogProductRow
+import machine.code.offliecafepos.presentation.ui.screens.CustomizeGroupSection
+import machine.code.offliecafepos.presentation.ui.screens.CustomizeOptionRow
+import machine.code.offliecafepos.presentation.ui.screens.CustomizeProductUiState
+import machine.code.offliecafepos.presentation.ui.screens.CustomizeSizeRow
+import machine.code.offliecafepos.presentation.ui.screens.DraftOrderLineUi
+import machine.code.offliecafepos.presentation.ui.screens.DraftOrderTotalsUi
+import machine.code.offliecafepos.presentation.ui.screens.DraftOrderUiState
 import java.io.IOException
 import java.time.Instant
 import java.util.UUID
+import javax.inject.Inject
+import kotlin.collections.iterator
 
 data class ProductSelection(
     val sizeId: String? = null, val optionQuantities: Map<String, Int> = emptyMap()
@@ -96,11 +108,12 @@ sealed interface CatalogUiState {
     ) : CatalogUiState
 }
 
-
-class CatalogVM(
-    private val api: CatalogApi, private val serverNow: () -> Instant?
+@HiltViewModel
+class CatalogVM @Inject constructor(
+    private val api: CatalogApi, private val serverClock: ServerClock
 ) : ViewModel(), CafePosActions {
 
+    val serverTime = serverClock.now()
     private val _state = MutableStateFlow<CatalogUiState>(CatalogUiState.Loading)
     val state = _state.asStateFlow()
 
@@ -136,9 +149,8 @@ class CatalogVM(
 
     private fun buildDraftUi(catalog: Catalog): DraftOrderUiState {
         val rows = draftLines.map { it.toUi(catalog) }
-        val serverTime = serverNow()
 
-        if (rows.isEmpty() || serverTime == null) {
+        if (rows.isEmpty()) {
             currentQuote = null
             return DraftOrderUiState(
                 lines = rows,
@@ -292,25 +304,30 @@ class CatalogVM(
 
         _state.value = CatalogUiState.Ready(
             products = currentCatalog.products.map {
-                CatalogProductRow(it.id, it.name, it.basePricePoisha)
+                CatalogProductRow(
+                    it.id, it.name, it.basePricePoisha
+                )
             }, customization = selectedProduct?.let { product ->
                 CustomizeProductUiState(
                     productName = product.name,
                     basePricePoisha = product.basePricePoisha,
                     sizes = product.sizes.map {
-                        CustomizeSizeRow(it.id, it.name, it.pricePoisha)
+                        CustomizeSizeRow(
+                            it.id, it.name, it.pricePoisha
+                        )
                     },
                     selectedSizeId = selection.sizeId,
                     groups = product.groupIds.map { id ->
                         val group = currentCatalog.groups.getValue(id)
-                        CustomizeGroupSection(group.id, group.name, group.options.map {
-                            CustomizeOptionRow(
-                                it.id,
-                                it.name,
-                                it.pricePoisha,
-                                selection.optionQuantities[it.id] ?: 0
-                            )
-                        })
+                        CustomizeGroupSection(
+                            group.id, group.name, group.options.map {
+                                CustomizeOptionRow(
+                                    it.id,
+                                    it.name,
+                                    it.pricePoisha,
+                                    selection.optionQuantities[it.id] ?: 0
+                                )
+                            })
                     },
                     violations = validate(selection, product, currentCatalog).map { it.message })
             }, draft = buildDraftUi(currentCatalog)

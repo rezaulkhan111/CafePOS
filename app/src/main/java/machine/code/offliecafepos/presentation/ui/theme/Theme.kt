@@ -1,6 +1,5 @@
-package machine.code.offliecafepos.ui.theme
+package machine.code.offliecafepos.presentation.ui.theme
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme

@@ -1,7 +1,11 @@
-package machine.code.offliecafepos.feature
+package machine.code.offliecafepos.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -9,19 +13,28 @@ import machine.code.offliecafepos.data.CardAttemptEntity
 import machine.code.offliecafepos.data.CheckoutMethod
 import machine.code.offliecafepos.data.CheckoutStage
 import machine.code.offliecafepos.data.CheckoutUiState
-import machine.code.offliecafepos.data.local.order.OrderEntity
 import machine.code.offliecafepos.data.OrderLineEntity
 import machine.code.offliecafepos.data.PaymentEntity
+import machine.code.offliecafepos.data.local.order.OrderEntity
 import machine.code.offliecafepos.data.repository.CardPaymentRepository
 import machine.code.offliecafepos.data.repository.CompletedOrderRepository
 import kotlin.coroutines.cancellation.CancellationException
 
-class CheckoutVM(
-    private val order: OrderEntity,
-    private val lines: List<OrderLineEntity>,
+@HiltViewModel(assistedFactory = CheckoutVM.Factory::class)
+class CheckoutVM @AssistedInject constructor(
+    @Assisted private val order: OrderEntity,
+    @Assisted private val lines: List<OrderLineEntity>,
     private val completedOrders: CompletedOrderRepository,
     private val cardPayments: CardPaymentRepository
 ) : ViewModel() {
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            order: OrderEntity, lines: List<OrderLineEntity>
+        ): CheckoutVM
+    }
+
     private val _uiState = MutableStateFlow(
         CheckoutUiState(payablePoisha = order.payablePoisha)
     )
@@ -51,9 +64,7 @@ class CheckoutVM(
 
     fun setCashTendered(value: String) {
         val state = _uiState.value
-        if (state.stage != CheckoutStage.SELECT_TENDER &&
-            state.stage != CheckoutStage.COLLECT_SPLIT_CASH
-        ) return
+        if (state.stage != CheckoutStage.SELECT_TENDER && state.stage != CheckoutStage.COLLECT_SPLIT_CASH) return
 
         updateInputs(state.copy(cashInput = value))
     }
@@ -92,8 +103,7 @@ class CheckoutVM(
                 runPaymentAction { finishCash(cash) }
             }
 
-            CheckoutMethod.CARD ->
-                runPaymentAction { startCard(state.payablePoisha) }
+            CheckoutMethod.CARD -> runPaymentAction { startCard(state.payablePoisha) }
 
             CheckoutMethod.SPLIT -> {
                 val card = parseBdt(state.cardInput) ?: return
@@ -174,11 +184,9 @@ class CheckoutVM(
     }
 
     private suspend fun finishApprovedCard(
-        attempt: CardAttemptEntity,
-        cashTendered: Long? = null
+        attempt: CardAttemptEntity, cashTendered: Long? = null
     ) {
-        val (savedOrder, savedLines) =
-            cardPayments.loadFrozenCheckout(order.clientOrderId)
+        val (savedOrder, savedLines) = cardPayments.loadFrozenCheckout(order.clientOrderId)
 
         val cashDue = savedOrder.payablePoisha - attempt.amountPoisha
         check(cashDue >= 0)
@@ -221,19 +229,15 @@ class CheckoutVM(
         val cashDue = when {
             state.stage == CheckoutStage.COLLECT_SPLIT_CASH -> state.cashDuePoisha
 
-            state.method == CheckoutMethod.SPLIT &&
-                    card != null && card in 1 until state.payablePoisha ->
-                state.payablePoisha - card
+            state.method == CheckoutMethod.SPLIT && card != null && card in 1 until state.payablePoisha -> state.payablePoisha - card
 
             else -> null
         }
 
         val canSubmit = when {
-            state.stage == CheckoutStage.COLLECT_SPLIT_CASH ->
-                cash != null && cashDue != null && cash >= cashDue
+            state.stage == CheckoutStage.COLLECT_SPLIT_CASH -> cash != null && cashDue != null && cash >= cashDue
 
-            state.method == CheckoutMethod.CASH ->
-                cash != null && cash >= state.payablePoisha
+            state.method == CheckoutMethod.CASH -> cash != null && cash >= state.payablePoisha
 
             state.method == CheckoutMethod.CARD -> state.payablePoisha > 0
             else -> cashDue != null
@@ -253,17 +257,13 @@ class CheckoutVM(
 
     private fun showReconciliation(message: String) {
         _uiState.value = _uiState.value.copy(
-            stage = CheckoutStage.NEEDS_RECONCILIATION,
-            canSubmit = false,
-            message = message
+            stage = CheckoutStage.NEEDS_RECONCILIATION, canSubmit = false, message = message
         )
     }
 
     private fun runPaymentAction(action: suspend () -> Unit) {
         _uiState.value = _uiState.value.copy(
-            stage = CheckoutStage.PROCESSING,
-            canSubmit = false,
-            message = null
+            stage = CheckoutStage.PROCESSING, canSubmit = false, message = null
         )
 
         viewModelScope.launch {

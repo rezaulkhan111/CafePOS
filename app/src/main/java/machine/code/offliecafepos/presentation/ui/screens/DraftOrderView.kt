@@ -1,4 +1,4 @@
-package machine.code.offliecafepos.feature
+package machine.code.offliecafepos.presentation.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

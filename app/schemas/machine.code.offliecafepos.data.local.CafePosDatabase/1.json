@@ -1,0 +1,352 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "a51ff8b2e9cac8149075f1ccd0854650",
+    "entities": [
+      {
+        "tableName": "receipt_counters",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`businessDate` TEXT NOT NULL, `lastSequence` INTEGER NOT NULL, PRIMARY KEY(`businessDate`))",
+        "fields": [
+          {
+            "fieldPath": "businessDate",
+            "columnName": "businessDate",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastSequence",
+            "columnName": "lastSequence",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "businessDate"
+          ]
+        }
+      },
+      {
+        "tableName": "orders",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`clientOrderId` TEXT NOT NULL, `serverTimeEpochMillis` INTEGER NOT NULL, `catalogVersion` INTEGER NOT NULL, `payablePoisha` INTEGER NOT NULL, `pricingSnapshotJson` TEXT NOT NULL, `receiptNumber` TEXT, `businessDate` TEXT, `syncStatus` TEXT, `syncSequence` INTEGER, `syncAttempts` INTEGER NOT NULL DEFAULT 0, `serverOrderNo` TEXT, PRIMARY KEY(`clientOrderId`))",
+        "fields": [
+          {
+            "fieldPath": "clientOrderId",
+            "columnName": "clientOrderId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "serverTimeEpochMillis",
+            "columnName": "serverTimeEpochMillis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "catalogVersion",
+            "columnName": "catalogVersion",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "payablePoisha",
+            "columnName": "payablePoisha",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pricingSnapshotJson",
+            "columnName": "pricingSnapshotJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "receiptNumber",
+            "columnName": "receiptNumber",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "businessDate",
+            "columnName": "businessDate",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "syncStatus",
+            "columnName": "syncStatus",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "syncSequence",
+            "columnName": "syncSequence",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "syncAttempts",
+            "columnName": "syncAttempts",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "serverOrderNo",
+            "columnName": "serverOrderNo",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "clientOrderId"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_orders_receiptNumber",
+            "unique": true,
+            "columnNames": [
+              "receiptNumber"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_orders_receiptNumber` ON `${TABLE_NAME}` (`receiptNumber`)"
+          },
+          {
+            "name": "index_orders_syncSequence",
+            "unique": true,
+            "columnNames": [
+              "syncSequence"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_orders_syncSequence` ON `${TABLE_NAME}` (`syncSequence`)"
+          }
+        ]
+      },
+      {
+        "tableName": "order_lines",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`clientOrderId` TEXT NOT NULL, `lineId` TEXT NOT NULL, `productId` TEXT NOT NULL, `productName` TEXT NOT NULL, `selectionSnapshotJson` TEXT NOT NULL, `quantity` INTEGER NOT NULL, `unitPricePoisha` INTEGER NOT NULL, `lineTotalPoisha` INTEGER NOT NULL, PRIMARY KEY(`clientOrderId`, `lineId`), FOREIGN KEY(`clientOrderId`) REFERENCES `orders`(`clientOrderId`) ON UPDATE NO ACTION ON DELETE NO ACTION )",
+        "fields": [
+          {
+            "fieldPath": "clientOrderId",
+            "columnName": "clientOrderId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lineId",
+            "columnName": "lineId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "productId",
+            "columnName": "productId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "productName",
+            "columnName": "productName",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "selectionSnapshotJson",
+            "columnName": "selectionSnapshotJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "quantity",
+            "columnName": "quantity",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "unitPricePoisha",
+            "columnName": "unitPricePoisha",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lineTotalPoisha",
+            "columnName": "lineTotalPoisha",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "clientOrderId",
+            "lineId"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "orders",
+            "onDelete": "NO ACTION",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "clientOrderId"
+            ],
+            "referencedColumns": [
+              "clientOrderId"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "payments",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`clientOrderId` TEXT NOT NULL, `paymentId` TEXT NOT NULL, `method` TEXT NOT NULL, `appliedPoisha` INTEGER NOT NULL, `cashTenderedPoisha` INTEGER, `cardRef` TEXT, `authCode` TEXT, PRIMARY KEY(`clientOrderId`, `paymentId`), FOREIGN KEY(`clientOrderId`) REFERENCES `orders`(`clientOrderId`) ON UPDATE NO ACTION ON DELETE NO ACTION )",
+        "fields": [
+          {
+            "fieldPath": "clientOrderId",
+            "columnName": "clientOrderId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "paymentId",
+            "columnName": "paymentId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "method",
+            "columnName": "method",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "appliedPoisha",
+            "columnName": "appliedPoisha",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cashTenderedPoisha",
+            "columnName": "cashTenderedPoisha",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "cardRef",
+            "columnName": "cardRef",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "authCode",
+            "columnName": "authCode",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "clientOrderId",
+            "paymentId"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_payments_cardRef",
+            "unique": true,
+            "columnNames": [
+              "cardRef"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_payments_cardRef` ON `${TABLE_NAME}` (`cardRef`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "orders",
+            "onDelete": "NO ACTION",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "clientOrderId"
+            ],
+            "referencedColumns": [
+              "clientOrderId"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "card_attempts",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`cardRef` TEXT NOT NULL, `clientOrderId` TEXT NOT NULL, `amountPoisha` INTEGER NOT NULL, `status` TEXT NOT NULL, `authCode` TEXT, `declineReason` TEXT, PRIMARY KEY(`cardRef`), FOREIGN KEY(`clientOrderId`) REFERENCES `orders`(`clientOrderId`) ON UPDATE NO ACTION ON DELETE NO ACTION )",
+        "fields": [
+          {
+            "fieldPath": "cardRef",
+            "columnName": "cardRef",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "clientOrderId",
+            "columnName": "clientOrderId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "amountPoisha",
+            "columnName": "amountPoisha",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "authCode",
+            "columnName": "authCode",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "declineReason",
+            "columnName": "declineReason",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "cardRef"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_card_attempts_clientOrderId_status",
+            "unique": false,
+            "columnNames": [
+              "clientOrderId",
+              "status"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_card_attempts_clientOrderId_status` ON `${TABLE_NAME}` (`clientOrderId`, `status`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "orders",
+            "onDelete": "NO ACTION",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "clientOrderId"
+            ],
+            "referencedColumns": [
+              "clientOrderId"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a51ff8b2e9cac8149075f1ccd0854650')"
+    ]
+  }
+}

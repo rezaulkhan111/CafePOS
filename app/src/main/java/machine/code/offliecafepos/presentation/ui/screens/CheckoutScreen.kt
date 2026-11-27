@@ -1,9 +1,10 @@
-package machine.code.offliecafepos.feature
+package machine.code.offliecafepos.presentation.ui.screens
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -13,32 +14,24 @@ import machine.code.offliecafepos.data.local.order.OrderEntity
 import machine.code.offliecafepos.data.OrderLineEntity
 import machine.code.offliecafepos.data.repository.CardPaymentRepository
 import machine.code.offliecafepos.data.repository.CompletedOrderRepository
+import machine.code.offliecafepos.presentation.CheckoutVM
 
 @Composable
 fun CheckoutScreen(
     frozenOrder: OrderEntity,
     frozenOrderLines: List<OrderLineEntity>,
-    completedOrderRepository: CompletedOrderRepository,
-    cardPaymentRepository: CardPaymentRepository,
     onReturnToDraftOrder: () -> Unit,
     onStartNewOrder: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val checkoutViewModel: CheckoutVM = viewModel(
-        key = "checkout-${frozenOrder.clientOrderId}",
-        factory = viewModelFactory {
-            initializer {
-                CheckoutVM(
-                    order = frozenOrder,
-                    lines = frozenOrderLines,
-                    completedOrders = completedOrderRepository,
-                    cardPayments = cardPaymentRepository
-                )
-            }
-        }
-    )
+    val checkoutVM = hiltViewModel<CheckoutVM, CheckoutVM.Factory>(
+        key = "checkout-${frozenOrder.clientOrderId}", creationCallback = { factory ->
+            factory.create(
+                order = frozenOrder, lines = frozenOrderLines
+            )
+        })
 
-    val state by checkoutViewModel.uiState.collectAsStateWithLifecycle()
+    val state by checkoutVM.uiState.collectAsStateWithLifecycle()
 
     BackHandler {
         when (state.stage) {
@@ -51,11 +44,11 @@ fun CheckoutScreen(
     CheckoutView(
         state = state,
         onBack = onReturnToDraftOrder,
-        onMethodSelected = checkoutViewModel::selectMethod,
-        onCardAmountChanged = checkoutViewModel::setCardAmount,
-        onCashTenderedChanged = checkoutViewModel::setCashTendered,
-        onSubmit = checkoutViewModel::submitPayment,
-        onCheckPaymentStatus = checkoutViewModel::checkPaymentStatus,
+        onMethodSelected = checkoutVM::selectMethod,
+        onCardAmountChanged = checkoutVM::setCardAmount,
+        onCashTenderedChanged = checkoutVM::setCashTendered,
+        onSubmit = checkoutVM::submitPayment,
+        onCheckPaymentStatus = checkoutVM::checkPaymentStatus,
         onNewOrder = onStartNewOrder,
         modifier = modifier
     )

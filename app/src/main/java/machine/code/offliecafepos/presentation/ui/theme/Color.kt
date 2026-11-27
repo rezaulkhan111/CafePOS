@@ -1,4 +1,4 @@
-package machine.code.offliecafepos.ui.theme
+package machine.code.offliecafepos.presentation.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
