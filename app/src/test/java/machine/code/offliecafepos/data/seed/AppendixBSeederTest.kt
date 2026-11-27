@@ -9,6 +9,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 
 import kotlinx.coroutines.runBlocking
+import machine.code.offliecafepos.data.local.seed.AppendixBLine
 
 class AppendixBSeederTest {
 

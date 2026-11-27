@@ -9,10 +9,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import machine.code.offliecafepos.data.CheckoutStage
-import machine.code.offliecafepos.data.OrderEntity
+import machine.code.offliecafepos.data.local.order.OrderEntity
 import machine.code.offliecafepos.data.OrderLineEntity
-import machine.code.offliecafepos.repository.CardPaymentRepository
-import machine.code.offliecafepos.repository.CompletedOrderRepository
+import machine.code.offliecafepos.data.repository.CardPaymentRepository
+import machine.code.offliecafepos.data.repository.CompletedOrderRepository
 
 @Composable
 fun CheckoutScreen(

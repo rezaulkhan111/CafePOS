@@ -14,7 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import machine.code.offliecafepos.data.OrderSyncDao
+import machine.code.offliecafepos.data.local.order.OrderSyncDao
 
 @Composable
 fun FailedOrdersView(

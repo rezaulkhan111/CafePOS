@@ -1,8 +1,9 @@
-package machine.code.offliecafepos.data
+package machine.code.offliecafepos.data.local.payment
 
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import machine.code.offliecafepos.data.CardAttemptEntity
 
 @Dao
 interface CardAttemptDao {

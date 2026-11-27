@@ -1,4 +1,4 @@
-package machine.code.offliecafepos.feature
+package machine.code.offliecafepos
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -15,13 +15,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
-import machine.code.offliecafepos.data.CafePosDatabase
-import machine.code.offliecafepos.data.OrderEntity
+import machine.code.offliecafepos.data.local.CafePosDatabase
+import machine.code.offliecafepos.data.local.order.OrderEntity
 import machine.code.offliecafepos.data.OrderLineEntity
 import machine.code.offliecafepos.data.sync.OrderSyncScheduler
+import machine.code.offliecafepos.feature.CatalogProductRow
+import machine.code.offliecafepos.feature.CatalogView
+import machine.code.offliecafepos.feature.CheckoutRecoveryScreen
+import machine.code.offliecafepos.feature.CheckoutScreen
+import machine.code.offliecafepos.feature.CustomizeProductUiState
+import machine.code.offliecafepos.feature.CustomizeProductView
+import machine.code.offliecafepos.feature.DraftOrderUiState
+import machine.code.offliecafepos.feature.DraftOrderView
+import machine.code.offliecafepos.feature.SalesSummaryView
 import machine.code.offliecafepos.navigation.CafePosNavigation
-import machine.code.offliecafepos.repository.CardPaymentRepository
-import machine.code.offliecafepos.repository.CompletedOrderRepository
+import machine.code.offliecafepos.data.repository.CardPaymentRepository
+import machine.code.offliecafepos.data.repository.CompletedOrderRepository
 import java.time.LocalDate
 
 data class CafePosCheckout(

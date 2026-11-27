@@ -1,4 +1,4 @@
-package machine.code.offliecafepos.core
+package machine.code.offliecafepos.core.time
 
 import java.time.Instant
 import java.time.LocalDate

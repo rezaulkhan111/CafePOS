@@ -1,4 +1,4 @@
-package machine.code.offliecafepos.core
+package machine.code.offliecafepos.core.time
 
 import android.os.SystemClock
 import java.time.Instant

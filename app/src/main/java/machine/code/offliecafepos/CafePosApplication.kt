@@ -6,14 +6,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import machine.code.offliecafepos.core.ServerClock
-import machine.code.offliecafepos.data.CafePosDatabase
+import machine.code.offliecafepos.core.time.ServerClock
+import machine.code.offliecafepos.data.local.CafePosDatabase
 import machine.code.offliecafepos.data.seed.AppendixBOrderPricerImpl
-import machine.code.offliecafepos.data.seed.AppendixBSeeder
+import machine.code.offliecafepos.data.local.seed.AppendixBSeeder
 import machine.code.offliecafepos.data.sync.OrderSyncDependencies
 import machine.code.offliecafepos.data.sync.OrderSyncScheduler
 import machine.code.offliecafepos.data.sync.OrderUploader
-import machine.code.offliecafepos.feature.api.FakeServerApi
+import machine.code.offliecafepos.data.remote.FakeServerApi
 
 class CafePosApplication : Application(), OrderSyncDependencies {
 

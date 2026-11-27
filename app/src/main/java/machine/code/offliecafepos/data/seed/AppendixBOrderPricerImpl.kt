@@ -1,6 +1,9 @@
 package machine.code.offliecafepos.data.seed
 
 import machine.code.offliecafepos.data.OrderLineEntity
+import machine.code.offliecafepos.data.local.seed.AppendixBLine
+import machine.code.offliecafepos.data.local.seed.AppendixBOrderPricer
+import machine.code.offliecafepos.data.local.seed.PricedAppendixBOrder
 import machine.code.offliecafepos.feature.api.Catalog
 import machine.code.offliecafepos.feature.order.PricingLine
 import machine.code.offliecafepos.feature.order.priceOrder

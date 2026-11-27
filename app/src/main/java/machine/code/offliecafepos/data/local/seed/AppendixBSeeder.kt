@@ -1,8 +1,8 @@
-package machine.code.offliecafepos.data.seed
+package machine.code.offliecafepos.data.local.seed
 
 import androidx.room.withTransaction
-import machine.code.offliecafepos.data.CafePosDatabase
-import machine.code.offliecafepos.data.OrderEntity
+import machine.code.offliecafepos.data.local.CafePosDatabase
+import machine.code.offliecafepos.data.local.order.OrderEntity
 import machine.code.offliecafepos.data.OrderLineEntity
 import machine.code.offliecafepos.data.PaymentEntity
 import machine.code.offliecafepos.data.ReceiptCounterEntity

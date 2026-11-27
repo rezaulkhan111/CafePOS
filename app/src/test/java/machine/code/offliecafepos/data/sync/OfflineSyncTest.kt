@@ -1,9 +1,9 @@
 package machine.code.offliecafepos.data.sync
 
 import kotlinx.coroutines.runBlocking
-import machine.code.offliecafepos.core.ServerClock
-import machine.code.offliecafepos.data.OrderEntity
-import machine.code.offliecafepos.feature.api.FakeServerApi
+import machine.code.offliecafepos.core.time.ServerClock
+import machine.code.offliecafepos.data.local.order.OrderEntity
+import machine.code.offliecafepos.data.remote.FakeServerApi
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before

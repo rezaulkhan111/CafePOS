@@ -1,4 +1,4 @@
-package machine.code.offliecafepos.data
+package machine.code.offliecafepos.data.local.order
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity

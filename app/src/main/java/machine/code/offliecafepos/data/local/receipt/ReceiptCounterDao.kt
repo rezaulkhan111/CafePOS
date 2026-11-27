@@ -1,13 +1,14 @@
-package machine.code.offliecafepos.data
+package machine.code.offliecafepos.data.local.receipt
 
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import machine.code.offliecafepos.data.ReceiptCounterEntity
 
 @Dao
 interface ReceiptCounterDao {
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    @Insert(onConflict = OnConflictStrategy.Companion.IGNORE)
     suspend fun initialize(counter: ReceiptCounterEntity)
 
     @Query(

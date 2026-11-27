@@ -20,15 +20,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.devsstream.terminal.LegacyCardTerminal
-import machine.code.offliecafepos.core.businessDateAt
-import machine.code.offliecafepos.data.CafePosDatabase
-import machine.code.offliecafepos.feature.CafePosAppView
+import machine.code.offliecafepos.core.time.businessDateAt
+import machine.code.offliecafepos.data.local.CafePosDatabase
 import machine.code.offliecafepos.feature.CatalogUiState
 import machine.code.offliecafepos.feature.CatalogVM
 import machine.code.offliecafepos.feature.api.CatalogApi
 import machine.code.offliecafepos.payment.CardTerminalGateway
-import machine.code.offliecafepos.repository.CardPaymentRepository
-import machine.code.offliecafepos.repository.CompletedOrderRepository
+import machine.code.offliecafepos.data.repository.CardPaymentRepository
+import machine.code.offliecafepos.data.repository.CompletedOrderRepository
 import machine.code.offliecafepos.ui.theme.OfflieCafePOSTheme
 import java.time.Instant
 

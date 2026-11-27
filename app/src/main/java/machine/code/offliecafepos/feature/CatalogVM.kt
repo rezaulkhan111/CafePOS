@@ -5,7 +5,9 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import machine.code.offliecafepos.data.OrderEntity
+import machine.code.offliecafepos.CafePosActions
+import machine.code.offliecafepos.CafePosCheckout
+import machine.code.offliecafepos.data.local.order.OrderEntity
 import machine.code.offliecafepos.data.OrderLineEntity
 import machine.code.offliecafepos.feature.api.Catalog
 import machine.code.offliecafepos.feature.api.CatalogApi
@@ -167,8 +169,10 @@ class CatalogVM(
                 payablePoisha = price.payablePoisha,
                 pricingSnapshotJson = price.toSnapshotJson()
             ), lines = draftLines.zip(rows).map { (line, row) ->
-                val sizeStr = if (line.selection.sizeId != null) "\"${line.selection.sizeId}\"" else "null"
-                val optsStr = line.selection.optionQuantities.entries.joinToString(",") { "\"${it.key}\":${it.value}" }
+                val sizeStr =
+                    if (line.selection.sizeId != null) "\"${line.selection.sizeId}\"" else "null"
+                val optsStr =
+                    line.selection.optionQuantities.entries.joinToString(",") { "\"${it.key}\":${it.value}" }
                 val selectionJson = """{"sizeId":$sizeStr,"options":{$optsStr}}"""
 
                 OrderLineEntity(

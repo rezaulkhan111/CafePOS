@@ -2,6 +2,7 @@ package machine.code.offliecafepos.data
 
 import androidx.room.Entity
 import androidx.room.ForeignKey
+import machine.code.offliecafepos.data.local.order.OrderEntity
 
 
 @Entity(

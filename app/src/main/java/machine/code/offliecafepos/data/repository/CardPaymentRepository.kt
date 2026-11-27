@@ -1,9 +1,9 @@
-package machine.code.offliecafepos.repository
+package machine.code.offliecafepos.data.repository
 
 import androidx.room.withTransaction
-import machine.code.offliecafepos.data.CafePosDatabase
+import machine.code.offliecafepos.data.local.CafePosDatabase
 import machine.code.offliecafepos.data.CardAttemptEntity
-import machine.code.offliecafepos.data.OrderEntity
+import machine.code.offliecafepos.data.local.order.OrderEntity
 import machine.code.offliecafepos.data.OrderLineEntity
 import machine.code.offliecafepos.payment.CardResult
 import machine.code.offliecafepos.payment.CardTerminalGateway

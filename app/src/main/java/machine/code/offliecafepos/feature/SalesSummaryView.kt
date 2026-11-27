@@ -21,13 +21,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import machine.code.offliecafepos.data.DailySalesSummary
-import machine.code.offliecafepos.data.SalesSummaryDao
+import machine.code.offliecafepos.data.local.order.DailySalesSummary
+import machine.code.offliecafepos.data.local.order.SalesSummaryDao
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import androidx.compose.runtime.key
-import machine.code.offliecafepos.data.OrderSyncDao
+import machine.code.offliecafepos.data.local.order.OrderSyncDao
 
 @Composable
 fun SalesSummaryView(

@@ -1,9 +1,12 @@
-package machine.code.offliecafepos.feature.api
+package machine.code.offliecafepos.data.remote
 
 import kotlinx.coroutines.delay
-import machine.code.offliecafepos.core.ServerClock
+import machine.code.offliecafepos.core.time.ServerClock
 import machine.code.offliecafepos.data.sync.OrderUploadSnapshot
 import machine.code.offliecafepos.data.sync.OrderUploader
+import machine.code.offliecafepos.feature.api.Catalog
+import machine.code.offliecafepos.feature.api.CatalogApi
+import machine.code.offliecafepos.feature.api.FakeCatalogApi
 import java.io.IOException
 import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap

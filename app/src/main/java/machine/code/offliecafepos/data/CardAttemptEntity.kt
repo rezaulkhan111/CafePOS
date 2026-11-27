@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import machine.code.offliecafepos.data.local.order.OrderEntity
 
 @Entity(
     tableName = "card_attempts",

@@ -3,8 +3,8 @@ package machine.code.offliecafepos.data.sync
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import machine.code.offliecafepos.data.CafePosDatabase
-import machine.code.offliecafepos.data.OrderEntity
+import machine.code.offliecafepos.data.local.CafePosDatabase
+import machine.code.offliecafepos.data.local.order.OrderEntity
 import machine.code.offliecafepos.data.OrderLineEntity
 import machine.code.offliecafepos.data.PaymentEntity
 import java.io.IOException

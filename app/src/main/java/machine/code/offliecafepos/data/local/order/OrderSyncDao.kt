@@ -1,8 +1,9 @@
-package machine.code.offliecafepos.data
+package machine.code.offliecafepos.data.local.order
 
 import androidx.room.Dao
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
+import machine.code.offliecafepos.data.PaymentEntity
 
 @Dao
 interface OrderSyncDao {

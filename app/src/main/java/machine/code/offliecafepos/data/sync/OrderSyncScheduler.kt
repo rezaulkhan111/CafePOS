@@ -7,7 +7,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
-import machine.code.offliecafepos.data.OrderSyncDao
+import machine.code.offliecafepos.data.local.order.OrderSyncDao
 import java.util.concurrent.TimeUnit
 
 class OrderSyncScheduler(context: Context) {

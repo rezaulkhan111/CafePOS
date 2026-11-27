@@ -4,17 +4,16 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import machine.code.offliecafepos.data.CardAttemptEntity
 import machine.code.offliecafepos.data.CheckoutMethod
 import machine.code.offliecafepos.data.CheckoutStage
 import machine.code.offliecafepos.data.CheckoutUiState
-import machine.code.offliecafepos.data.OrderEntity
+import machine.code.offliecafepos.data.local.order.OrderEntity
 import machine.code.offliecafepos.data.OrderLineEntity
 import machine.code.offliecafepos.data.PaymentEntity
-import machine.code.offliecafepos.repository.CardPaymentRepository
-import machine.code.offliecafepos.repository.CompletedOrderRepository
+import machine.code.offliecafepos.data.repository.CardPaymentRepository
+import machine.code.offliecafepos.data.repository.CompletedOrderRepository
 import kotlin.coroutines.cancellation.CancellationException
 
 class CheckoutVM(
