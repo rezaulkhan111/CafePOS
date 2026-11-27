@@ -70,7 +70,7 @@ interface CatalogApi {
 class FakeCatalogApi : CatalogApi {
     override suspend fun getCatalog(): Catalog = appendixA
 
-    private companion object {
+    companion object {
         fun sizes(largePrice: Long) = listOf(
             CatalogSize("regular", "Regular", 0L), CatalogSize("large", "Large", largePrice)
         )

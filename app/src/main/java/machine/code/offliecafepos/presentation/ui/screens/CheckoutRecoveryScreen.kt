@@ -7,34 +7,13 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.room.withTransaction
-import kotlinx.coroutines.CancellationException
-import machine.code.offliecafepos.data.local.CafePosDatabase
-import machine.code.offliecafepos.data.local.order.OrderEntity
-import machine.code.offliecafepos.data.OrderLineEntity
-import machine.code.offliecafepos.data.repository.CardPaymentRepository
-import machine.code.offliecafepos.data.repository.CompletedOrderRepository
+import machine.code.offliecafepos.presentation.CheckoutRecoveryState
 import machine.code.offliecafepos.presentation.CheckoutRecoveryVM
-
-sealed interface CheckoutRecoveryState {
-    data object Loading : CheckoutRecoveryState
-    data object Ready : CheckoutRecoveryState
-    data object Failed : CheckoutRecoveryState
-
-    data class Resume(
-        val order: OrderEntity, val lines: List<OrderLineEntity>
-    ) : CheckoutRecoveryState
-}
 
 @Composable
 fun CheckoutRecoveryScreen(
@@ -72,15 +51,13 @@ fun CheckoutRecoveryScreen(
 
         is CheckoutRecoveryState.Resume -> {
             CheckoutScreen(
-                frozenOrder = current.order,
-                frozenOrderLines = current.lines,
+                frozenOrder = current.checkout.order,
+                frozenOrderLines = current.checkout.lines,
                 onReturnToDraftOrder = viewModel::reload,
                 onStartNewOrder = {
                     onStartNewOrder()
                     viewModel.reload()
                 })
         }
-
-        else -> {}
     }
 }

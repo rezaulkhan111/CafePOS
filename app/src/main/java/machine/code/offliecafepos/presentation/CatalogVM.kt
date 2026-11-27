@@ -32,6 +32,7 @@ import java.time.Instant
 import java.util.UUID
 import javax.inject.Inject
 import kotlin.collections.iterator
+import kotlin.coroutines.cancellation.CancellationException
 
 data class ProductSelection(
     val sizeId: String? = null, val optionQuantities: Map<String, Int> = emptyMap()
@@ -239,7 +240,10 @@ class CatalogVM @Inject constructor(
                 catalog = loadedCatalog
 
                 closeCustomization()
-            } catch (_: IOException) {
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Log.e("CatalogVM", "Failed to load catalog", error)
                 _state.value = CatalogUiState.Failed
             }
         }

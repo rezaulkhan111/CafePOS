@@ -44,12 +44,7 @@ class FakeServerApi(
 
     fun getCatalogResponse(): CatalogResponse {
         val serverTime = clock.now()
-        val baseCatalog = FakeCatalogApi().let {
-            // Get appendix A
-            val field = FakeCatalogApi::class.java.getDeclaredField("appendixA")
-            field.isAccessible = true
-            field.get(null) as Catalog
-        }
+        val baseCatalog = FakeCatalogApi.appendixA
 
         val catalog = if (useCatalogV2) {
             val updatedProducts = baseCatalog.products.map { product ->

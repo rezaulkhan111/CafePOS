@@ -13,11 +13,7 @@ class CatalogValidationTest {
 
     @Before
     fun setUp() {
-        catalog = FakeCatalogApi().let {
-            val field = FakeCatalogApi::class.java.getDeclaredField("appendixA")
-            field.isAccessible = true
-            field.get(null) as Catalog
-        }
+        catalog = FakeCatalogApi.appendixA
     }
 
     @Test
