@@ -1,0 +1,20 @@
+package machine.code.offliecafepos.data
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+
+@Dao
+interface ReceiptCounterDao {
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun initialize(counter: ReceiptCounterEntity)
+
+    @Query(
+        """UPDATE receipt_counters SET lastSequence = lastSequence + 1 WHERE businessDate = :businessDate"""
+    )
+    suspend fun increment(businessDate: String)
+
+    @Query("""SELECT lastSequence FROM receipt_counters WHERE businessDate = :businessDate""")
+    suspend fun sequenceFor(businessDate: String): Long
+}
