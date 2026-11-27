@@ -1,5 +1,6 @@
 package machine.code.offliecafepos.presentation
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -149,13 +150,18 @@ class CatalogVM @Inject constructor(
 
     private fun buildDraftUi(catalog: Catalog): DraftOrderUiState {
         val rows = draftLines.map { it.toUi(catalog) }
+        val serverTime = serverClock.now()
 
-        if (rows.isEmpty()) {
+        if (rows.isEmpty() || serverTime == null) {
             currentQuote = null
             return DraftOrderUiState(
                 lines = rows,
                 couponInput = couponInput,
-                couponMessage = if (rows.isNotEmpty()) "Server time is unavailable." else null
+                couponMessage = if (rows.isNotEmpty() && serverTime == null) {
+                    "Server time is unavailable."
+                } else {
+                    null
+                }
             )
         }
 
@@ -224,8 +230,14 @@ class CatalogVM @Inject constructor(
     fun load() {
         viewModelScope.launch {
             _state.value = CatalogUiState.Loading
+
             try {
-                catalog = api.getCatalog()
+                val loadedCatalog = api.getCatalog()
+
+                Log.d("CafePOS", "Catalog returned ${loadedCatalog.products.size} products")
+
+                catalog = loadedCatalog
+
                 closeCustomization()
             } catch (_: IOException) {
                 _state.value = CatalogUiState.Failed
@@ -304,33 +316,33 @@ class CatalogVM @Inject constructor(
 
         _state.value = CatalogUiState.Ready(
             products = currentCatalog.products.map {
-                CatalogProductRow(
-                    it.id, it.name, it.basePricePoisha
-                )
-            }, customization = selectedProduct?.let { product ->
-                CustomizeProductUiState(
-                    productName = product.name,
-                    basePricePoisha = product.basePricePoisha,
-                    sizes = product.sizes.map {
-                        CustomizeSizeRow(
-                            it.id, it.name, it.pricePoisha
-                        )
-                    },
-                    selectedSizeId = selection.sizeId,
-                    groups = product.groupIds.map { id ->
-                        val group = currentCatalog.groups.getValue(id)
-                        CustomizeGroupSection(
-                            group.id, group.name, group.options.map {
-                                CustomizeOptionRow(
-                                    it.id,
-                                    it.name,
-                                    it.pricePoisha,
-                                    selection.optionQuantities[it.id] ?: 0
-                                )
-                            })
-                    },
-                    violations = validate(selection, product, currentCatalog).map { it.message })
-            }, draft = buildDraftUi(currentCatalog)
+            CatalogProductRow(
+                it.id, it.name, it.basePricePoisha
+            )
+        }, customization = selectedProduct?.let { product ->
+            CustomizeProductUiState(
+                productName = product.name,
+                basePricePoisha = product.basePricePoisha,
+                sizes = product.sizes.map {
+                    CustomizeSizeRow(
+                        it.id, it.name, it.pricePoisha
+                    )
+                },
+                selectedSizeId = selection.sizeId,
+                groups = product.groupIds.map { id ->
+                    val group = currentCatalog.groups.getValue(id)
+                    CustomizeGroupSection(
+                        group.id, group.name, group.options.map {
+                            CustomizeOptionRow(
+                                it.id,
+                                it.name,
+                                it.pricePoisha,
+                                selection.optionQuantities[it.id] ?: 0
+                            )
+                        })
+                },
+                violations = validate(selection, product, currentCatalog).map { it.message })
+        }, draft = buildDraftUi(currentCatalog)
         )
     }
 

@@ -8,7 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import machine.code.offliecafepos.core.time.businessDateAt
 import machine.code.offliecafepos.presentation.CatalogUiState
 import machine.code.offliecafepos.presentation.CatalogVM
 import machine.code.offliecafepos.presentation.CheckoutRecoveryVM
@@ -19,7 +18,7 @@ fun CafePosHomeScreen(
 ) {
     val state by catalogVM.state.collectAsStateWithLifecycle()
 
-    when (val current = state) {
+    when (state) {
         CatalogUiState.Loading -> CircularProgressIndicator()
 
         CatalogUiState.Failed -> Column {
